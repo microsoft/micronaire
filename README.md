@@ -48,3 +48,12 @@ Authorized use of Microsoft trademarks or logos is subject to and must follow
 Use of Microsoft trademarks or logos in modified versions of this project must not
 cause confusion or imply Microsoft sponsorship. Any use of third-party trademarks
 or logos are subject to those third-party's policies.
+
+## Choosing a model provider
+
+The demo and the evaluator support more than Azure OpenAI. Set `ModelProvider` in `appsettings.json`:
+
+- `AzureOpenAI` (default): uses `AzureOpenAIConfig` and `EvaluatorAzureOpenAIConfig`.
+- `OpenAI`: uses `OpenAIConfig` and `EvaluatorOpenAIConfig`. Leave `Endpoint` empty for api.openai.com, or set it to an OpenAI-compatible server such as a local Ollama instance (e.g. `http://localhost:11434/v1`).
+
+See `src/Demo/appsettings.example.json` for a complete example.

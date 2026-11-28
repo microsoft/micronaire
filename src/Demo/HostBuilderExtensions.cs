@@ -14,11 +14,8 @@ public static class HostBuilderExtensions
 {
     public static IHostApplicationBuilder AddDemo(this IHostApplicationBuilder builder)
     {
-        var kernelConfig =
-            builder
-                .Configuration.GetRequiredSection(nameof(AzureOpenAIConfig))
-                .Get<AzureOpenAIConfig>()
-            ?? throw new NullReferenceException($"Missing {nameof(AzureOpenAIConfig)}");
+        // "AzureOpenAI" (default) or "OpenAI" (also covers local OpenAI-compatible servers via Endpoint)
+        var provider = builder.Configuration["ModelProvider"] ?? "AzureOpenAI";
 
         var kernelBuilder = builder.Services.AddKernel();
         kernelBuilder.Services.ConfigureHttpClientDefaults(c =>
@@ -44,6 +41,34 @@ public static class HostBuilderExtensions
         kernelBuilder.AddQdrantVectorStore("localhost");
 #pragma warning restore SKEXP0020, CS0612
 
+        if (provider.Equals("AzureOpenAI", StringComparison.OrdinalIgnoreCase))
+        {
+            AddAzureOpenAI(kernelBuilder, builder.Configuration);
+        }
+        else if (provider.Equals("OpenAI", StringComparison.OrdinalIgnoreCase))
+        {
+            AddOpenAI(kernelBuilder, builder.Configuration);
+        }
+        else
+        {
+            throw new NotSupportedException(
+                $"Unsupported ModelProvider '{provider}'. Use 'AzureOpenAI' or 'OpenAI'."
+            );
+        }
+
+        kernelBuilder.Plugins.AddFromType<Search>();
+
+        builder.Services.AddSingleton<IRagPipeline, RagPipeline>();
+
+        return builder;
+    }
+
+    private static void AddAzureOpenAI(IKernelBuilder kernelBuilder, IConfiguration configuration)
+    {
+        var kernelConfig =
+            configuration.GetRequiredSection(nameof(AzureOpenAIConfig)).Get<AzureOpenAIConfig>()
+            ?? throw new NullReferenceException($"Missing {nameof(AzureOpenAIConfig)}");
+
         kernelBuilder.AddAzureOpenAIChatCompletion(
             kernelConfig.ChatModelDeploymentName,
             kernelConfig.Endpoint,
@@ -57,10 +82,37 @@ public static class HostBuilderExtensions
             kernelConfig.ApiKey
         );
 #pragma warning restore SKEXP0010
-        kernelBuilder.Plugins.AddFromType<Search>();
+    }
 
-        builder.Services.AddSingleton<IRagPipeline, RagPipeline>();
+    private static void AddOpenAI(IKernelBuilder kernelBuilder, IConfiguration configuration)
+    {
+        var kernelConfig =
+            configuration.GetRequiredSection(nameof(OpenAIConfig)).Get<OpenAIConfig>()
+            ?? throw new NullReferenceException($"Missing {nameof(OpenAIConfig)}");
 
-        return builder;
+#pragma warning disable SKEXP0010
+        if (string.IsNullOrWhiteSpace(kernelConfig.Endpoint))
+        {
+            kernelBuilder.AddOpenAIChatCompletion(kernelConfig.ChatModelId, kernelConfig.ApiKey);
+            kernelBuilder.AddOpenAITextEmbeddingGeneration(
+                kernelConfig.EmbeddingModelId,
+                kernelConfig.ApiKey
+            );
+        }
+        else
+        {
+            var endpoint = new Uri(kernelConfig.Endpoint);
+            kernelBuilder.AddOpenAIChatCompletion(
+                kernelConfig.ChatModelId,
+                endpoint,
+                kernelConfig.ApiKey
+            );
+            kernelBuilder.AddOpenAITextEmbeddingGeneration(
+                kernelConfig.EmbeddingModelId,
+                kernelConfig.ApiKey,
+                httpClient: new HttpClient { BaseAddress = endpoint }
+            );
+        }
+#pragma warning restore SKEXP0010
     }
 }

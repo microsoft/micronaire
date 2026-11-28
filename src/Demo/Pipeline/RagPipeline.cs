@@ -22,7 +22,7 @@ public class RagPipeline : IRagPipeline
     private readonly ILogger<RagPipeline> _logger;
     private readonly Kernel _kernel;
     private readonly IVectorStoreRecordCollection<Guid, Paragraph> _collection;
-    private readonly AzureOpenAIPromptExecutionSettings _execSettings;
+    private readonly PromptExecutionSettings _execSettings;
 
     public RagPipeline(
         IVectorStore vectorStore,
@@ -44,9 +44,9 @@ public class RagPipeline : IRagPipeline
         var collection = vectorStore.GetCollection<Guid, Paragraph>("Collection");
         collection.CreateCollectionIfNotExistsAsync().GetAwaiter().GetResult();
         _collection = collection;
-        _execSettings = new AzureOpenAIPromptExecutionSettings()
+        _execSettings = new PromptExecutionSettings()
         {
-            ToolCallBehavior = ToolCallBehavior.AutoInvokeKernelFunctions,
+            FunctionChoiceBehavior = FunctionChoiceBehavior.Auto(),
         };
     }
 
