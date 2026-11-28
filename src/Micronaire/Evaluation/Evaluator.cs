@@ -1,4 +1,4 @@
-﻿// Copyright (c) Microsoft Corporation.
+// Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 using System.Net;
 using Micronaire.Claims;
@@ -205,18 +205,54 @@ public class Evaluator : IEvaluator
 
     private Kernel BuildEvaluator()
     {
-        var evaluatorKernelConfig =
-            _configuration
-                .GetRequiredSection(nameof(EvaluatorAzureOpenAIConfig))
-                .Get<EvaluatorAzureOpenAIConfig>()
-            ?? throw new NullReferenceException($"Missing {nameof(EvaluatorAzureOpenAIConfig)}");
-        var evaluatorKernelBuilder = Kernel
-            .CreateBuilder()
-            .AddAzureOpenAIChatCompletion(
+        var evaluatorKernelBuilder = Kernel.CreateBuilder();
+        var provider = _configuration["ModelProvider"] ?? "AzureOpenAI";
+
+        if (provider.Equals("AzureOpenAI", StringComparison.OrdinalIgnoreCase))
+        {
+            var evaluatorKernelConfig =
+                _configuration
+                    .GetRequiredSection(nameof(EvaluatorAzureOpenAIConfig))
+                    .Get<EvaluatorAzureOpenAIConfig>()
+                ?? throw new NullReferenceException($"Missing {nameof(EvaluatorAzureOpenAIConfig)}");
+            evaluatorKernelBuilder.AddAzureOpenAIChatCompletion(
                 evaluatorKernelConfig.ChatModelDeploymentName,
                 evaluatorKernelConfig.Endpoint,
                 evaluatorKernelConfig.ApiKey
             );
+        }
+        else if (provider.Equals("OpenAI", StringComparison.OrdinalIgnoreCase))
+        {
+            var openAIConfig =
+                _configuration
+                    .GetRequiredSection(nameof(EvaluatorOpenAIConfig))
+                    .Get<EvaluatorOpenAIConfig>()
+                ?? throw new NullReferenceException($"Missing {nameof(EvaluatorOpenAIConfig)}");
+#pragma warning disable SKEXP0010
+            if (string.IsNullOrWhiteSpace(openAIConfig.Endpoint))
+            {
+                evaluatorKernelBuilder.AddOpenAIChatCompletion(
+                    openAIConfig.ChatModelId,
+                    openAIConfig.ApiKey
+                );
+            }
+            else
+            {
+                evaluatorKernelBuilder.AddOpenAIChatCompletion(
+                    openAIConfig.ChatModelId,
+                    new Uri(openAIConfig.Endpoint),
+                    openAIConfig.ApiKey
+                );
+            }
+#pragma warning restore SKEXP0010
+        }
+        else
+        {
+            throw new NotSupportedException(
+                $"Unsupported ModelProvider '{provider}'. Use 'AzureOpenAI' or 'OpenAI'."
+            );
+        }
+
         evaluatorKernelBuilder.Services.ConfigureHttpClientDefaults(c =>
         {
             // Use a standard resiliency policy, augmented to retry on 401 Unauthorized for this example
