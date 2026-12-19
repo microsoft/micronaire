@@ -1,5 +1,7 @@
 /src/*/obj
 /src/*/bin
+/tests/*/obj
+/tests/*/bin
 .vs
 /src/Demo/appsettings.json
 appsettings.json

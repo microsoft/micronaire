@@ -9,6 +9,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Demo", "src\Demo\Demo.cspro
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Micronaire", "src\Micronaire\Micronaire.csproj", "{E7151588-9444-44E2-A0D2-C0DDAF17CC77}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Micronaire.Tests", "tests\Micronaire.Tests\Micronaire.Tests.csproj", "{A897104B-CD92-4E0B-B0ED-7EB046C2B201}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -26,6 +28,10 @@ Global
 		{E7151588-9444-44E2-A0D2-C0DDAF17CC77}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{E7151588-9444-44E2-A0D2-C0DDAF17CC77}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{E7151588-9444-44E2-A0D2-C0DDAF17CC77}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A897104B-CD92-4E0B-B0ED-7EB046C2B201}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A897104B-CD92-4E0B-B0ED-7EB046C2B201}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A897104B-CD92-4E0B-B0ED-7EB046C2B201}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A897104B-CD92-4E0B-B0ED-7EB046C2B201}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{9613B972-F7D5-4A6E-9351-B6192D175503} = {FA1BB776-03B9-4A8D-AECD-54D1FAEBEEC4}
